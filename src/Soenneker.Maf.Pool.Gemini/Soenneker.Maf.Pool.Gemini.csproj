@@ -47,6 +47,6 @@
 
     <ItemGroup>
         <PackageReference Include="GeminiDotnet.Extensions.AI" Version="0.30.0" />
-        <PackageReference Include="Soenneker.Maf.Pool" Version="11.0.230" />
+        <PackageReference Include="Soenneker.Maf.Pool" Version="11.0.231" />
     </ItemGroup>
 </Project>
