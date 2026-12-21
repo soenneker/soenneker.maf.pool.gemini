@@ -44,21 +44,27 @@ public static class MafPoolGeminiExtension
             RequestsPerMinute = rpm,
             RequestsPerDay = rpd,
             TokensPerDay = tokensPerDay,
-            AgentFactory = (opts, _) =>
-            {
-                var geminiOptions = new GeminiClientOptions
-                {
-                    ApiKey = opts.ApiKey!,
-                    ModelId = opts.ModelId!,
-                    Endpoint = opts.Endpoint is null ? null : new Uri(opts.Endpoint, UriKind.Absolute)
-                };
-                IChatClient chatClient = new GeminiChatClient(geminiOptions);
-                AIAgent agent = chatClient.AsAIAgent(instructions: instructions ?? "You are a helpful assistant.", name: opts.ModelId);
-                return new ValueTask<AIAgent>(agent);
-            }
+            AgentFactory = instructions is null ? static (opts, _) => CreateAgent(opts, "You are a helpful assistant.") : WithInstructions(instructions)
         };
 
         return pool.Add(poolId, key, options, cancellationToken);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static Func<MafOptions, CancellationToken, ValueTask<AIAgent>> WithInstructions(string instructions) =>
+        (options, _) => CreateAgent(options, instructions);
+
+    private static ValueTask<AIAgent> CreateAgent(MafOptions opts, string instructions)
+    {
+        var geminiOptions = new GeminiClientOptions
+        {
+            ApiKey = opts.ApiKey!,
+            ModelId = opts.ModelId!,
+            Endpoint = opts.Endpoint is null ? null : new Uri(opts.Endpoint, UriKind.Absolute)
+        };
+        IChatClient chatClient = new GeminiChatClient(geminiOptions);
+        AIAgent agent = chatClient.AsAIAgent(instructions: instructions, name: opts.ModelId);
+        return new ValueTask<AIAgent>(agent);
     }
 
     /// <summary>
